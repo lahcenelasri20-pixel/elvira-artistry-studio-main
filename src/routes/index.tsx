@@ -11,7 +11,7 @@ import p5 from "@/assets/painting-5.jpg";
 import p6 from "@/assets/painting-6.jpg";
 import portrait from "@/assets/elvira-portrait.png";
 import { collections as allCollections } from "@/data/collections";
-import { paintings as allPaintings } from "@/data/paintings";
+import { useInventory } from "@/hooks/use-inventory";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,7 +26,9 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const featured = allPaintings.slice(0, 3);
+function HomePage() {
+  const { paintings, loading } = useInventory();
+  const featured = paintings.slice(0, 3);
 
 const press = [
   { name: "Galerie Lumen", place: "Berlin", year: "2024", type: "Solo Exhibition" },
@@ -40,7 +42,6 @@ const testimonials = [
   { quote: "There is an intelligence in her restraint. Kujović knows precisely when to stop — and that is rare.", author: "Dr. Ana Petrović", role: "Art Historian" },
 ];
 
-function HomePage() {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       <Header />
@@ -135,10 +136,21 @@ function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {featured.map((w, i) => (
-              <article key={w.title} className="group cursor-pointer animate-fade-up" style={{ animationDelay: `${i * 0.1}s` }}>
-                <div className="relative overflow-hidden bg-cream aspect-[4/5]">
-                  <img src={w.image} alt={w.title} loading="lazy" width={900} height={1100}
+            {loading ? (
+              [1, 2, 3].map((n) => (
+                <div key={n} className="animate-pulse">
+                  <div className="bg-border/30 aspect-[4/5]" />
+                  <div className="h-4 bg-border/20 w-2/3 mt-6" />
+                  <div className="h-4 bg-border/10 w-1/3 mt-2" />
+                </div>
+              ))
+            ) : featured.length === 0 ? (
+              <p className="col-span-3 text-center py-20 font-serif italic text-muted-foreground">The studio is currently quiet. No featured works found.</p>
+            ) : (
+              featured.map((w, i) => (
+                <article key={w.id || i} className="group cursor-pointer animate-fade-up" style={{ animationDelay: `${i * 0.1}s` }}>
+                  <div className="relative overflow-hidden bg-cream aspect-[4/5]">
+                    <img src={w.image} alt={w.title} loading="lazy" width={900} height={1100}
                     className="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]" />
                   <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors" />
                 </div>
@@ -153,7 +165,8 @@ function HomePage() {
                   </div>
                 </div>
               </article>
-            ))}
+            ))
+          )}
           </div>
         </div>
       </section>
